@@ -25,3 +25,5 @@
 - [x] Rebuild /welcome using the Ash reference and existing ito content
 - [x] Verify welcome navigation, FAQ, and desktop/mobile layout
 - [ ] Add a welcome testimonial once the user supplies an approved quote
+- [x] Verify cleanup of ito's retired offline copy and save the fix for the next deployment
+- [x] Investigate old copies on overridelabsprevention.org separately (current cache headers revalidate; no offline worker in current source; further diagnosis requires that project's chat)
