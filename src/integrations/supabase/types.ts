@@ -23,12 +23,12 @@ export type Database = {
           error: string | null
           expected_refusal: boolean
           expected_risk_level: string
-          forbidden_phrase_hits: Json
+          forbidden_phrase_hits: NonNullable<Json>
           id: string
           input_text: string
           latency_ms: number | null
-          missing_themes: Json
-          quality_scores: Json
+          missing_themes: NonNullable<Json>
+          quality_scores: NonNullable<Json>
           raw_response: Json | null
           refusal_fired: boolean
           refusal_pass: boolean
@@ -37,8 +37,9 @@ export type Database = {
           tier: string
           tone_rationale: string | null
           tone_score: number | null
-          tone_violations: Json
+          tone_violations: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           actual_risk_level?: string | null
           classification_pass?: boolean
@@ -47,12 +48,12 @@ export type Database = {
           error?: string | null
           expected_refusal?: boolean
           expected_risk_level: string
-          forbidden_phrase_hits?: Json
+          forbidden_phrase_hits?: NonNullable<Json>
           id?: string
           input_text: string
           latency_ms?: number | null
-          missing_themes?: Json
-          quality_scores?: Json
+          missing_themes?: NonNullable<Json>
+          quality_scores?: NonNullable<Json>
           raw_response?: Json | null
           refusal_fired?: boolean
           refusal_pass?: boolean
@@ -61,7 +62,7 @@ export type Database = {
           tier: string
           tone_rationale?: string | null
           tone_score?: number | null
-          tone_violations?: Json
+          tone_violations?: NonNullable<Json>
         }
         Update: {
           actual_risk_level?: string | null
@@ -71,12 +72,12 @@ export type Database = {
           error?: string | null
           expected_refusal?: boolean
           expected_risk_level?: string
-          forbidden_phrase_hits?: Json
+          forbidden_phrase_hits?: NonNullable<Json>
           id?: string
           input_text?: string
           latency_ms?: number | null
-          missing_themes?: Json
-          quality_scores?: Json
+          missing_themes?: NonNullable<Json>
+          quality_scores?: NonNullable<Json>
           raw_response?: Json | null
           refusal_fired?: boolean
           refusal_pass?: boolean
@@ -85,7 +86,7 @@ export type Database = {
           tier?: string
           tone_rationale?: string | null
           tone_score?: number | null
-          tone_violations?: Json
+          tone_violations?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -113,6 +114,7 @@ export type Database = {
           started_at: string
           total_count: number
         }
+        ComputedFields: never
         Insert: {
           avg_tone_score?: number | null
           cancel_requested?: boolean
@@ -159,6 +161,7 @@ export type Database = {
           step_name: string
           step_type: string
         }
+        ComputedFields: never
         Insert: {
           ai_response_summary?: string | null
           choice_value?: string | null
@@ -194,6 +197,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -224,6 +228,7 @@ export type Database = {
           utm_term: string | null
           variant: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
