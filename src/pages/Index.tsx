@@ -26,15 +26,44 @@ export default function Index() {
   const { theme, setTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const [carouselVisible, setCarouselVisible] = useState(false);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   useEffect(() => { logVisit(); }, []);
   useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => { if (entry.isIntersecting) setActive(Number((entry.target as HTMLElement).dataset.index)); });
-    }, { root: trackRef.current, threshold: 0.6 });
-    slideRefs.current.forEach((node) => { if (node) observer.observe(node); });
-    return () => observer.disconnect();
+    const track = trackRef.current;
+    if (!track) return;
+    let frame = 0;
+    const updateActive = () => {
+      const trackRect = track.getBoundingClientRect();
+      const center = trackRect.left + trackRect.width / 2;
+      let closest = 0;
+      let closestDistance = Number.POSITIVE_INFINITY;
+      slideRefs.current.forEach((slide, index) => {
+        if (!slide) return;
+        const rect = slide.getBoundingClientRect();
+        const distance = Math.abs(rect.left + rect.width / 2 - center);
+        if (distance < closestDistance) { closest = index; closestDistance = distance; }
+      });
+      setActive((current) => current === closest ? current : closest);
+    };
+    const handleScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(updateActive);
+    };
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      setCarouselVisible(entry.isIntersecting);
+    }, { threshold: 0.15 });
+    visibilityObserver.observe(track);
+    track.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll);
+    updateActive();
+    return () => {
+      cancelAnimationFrame(frame);
+      visibilityObserver.disconnect();
+      track.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, []);
   const goTo = (index: number) => {
     const i = Math.max(0, Math.min(FEATURES.length - 1, index));
@@ -68,7 +97,7 @@ export default function Index() {
         <section id="how-it-works" className="welcome-story" aria-label="How ito works">
           <div className="welcome-carousel" ref={trackRef}>
             {FEATURES.map((f, i) => <div key={f.screen} className={`welcome-slide${i === active ? " is-active" : ""}`} data-index={i} ref={(n) => { slideRefs.current[i] = n; }} onClick={() => i !== active && goTo(i)}>
-              <WelcomePhone screen={f.screen} active={i === active} />
+              <WelcomePhone screen={f.screen} active={carouselVisible && i === active} />
               <div className="welcome-slide-copy"><span className="welcome-eyebrow">{f.number} / {f.eyebrow}</span><h2>{f.title}</h2><p>{f.text}</p>{f.link && <Button asChild variant="link" className="welcome-text-link"><Link to={f.link}>{f.label}<ArrowUpRight /></Link></Button>}</div>
             </div>)}
           </div>
