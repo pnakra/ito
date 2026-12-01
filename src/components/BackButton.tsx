@@ -1,8 +1,10 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { backDestination } from "@/lib/backNavigation";
 
 interface BackButtonProps {
+  /** Fallback destination when there is no previous in-app page. */
   to?: string;
   label?: string;
   onClick?: () => void;
@@ -26,23 +28,16 @@ const BackButton = ({ to, label = "Back", onClick }: BackButtonProps) => {
     );
   }
 
-  if (to) {
-    return (
-      <Link to={to}>
-        <Button variant="ghost" size="sm" className="gap-1.5 -ml-2 text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="w-4 h-4" />
-          {label}
-        </Button>
-      </Link>
-    );
-  }
-
   return (
     <Button 
       variant="ghost" 
       size="sm" 
       className="gap-1.5 -ml-2 text-muted-foreground hover:text-foreground"
-      onClick={() => navigate(-1)}
+      onClick={() => {
+        const destination = backDestination(window.history.state, to);
+        if (destination === -1) navigate(-1);
+        else navigate(destination, { replace: true });
+      }}
     >
       <ArrowLeft className="w-4 h-4" />
       {label}
