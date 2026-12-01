@@ -124,7 +124,7 @@ export default function Index() {
         <section id="faq" className="welcome-faq"><div className="welcome-faq-heading"><h2>FAQ</h2><p>More questions?<br /><a href="mailto:priya@overridelabsprevention.org">Send an email <ArrowUpRight size={14} className="inline" /></a></p></div><Accordion type="single" collapsible className="welcome-faq-items">{FAQS.map((faq, index) => <AccordionItem key={faq.question} value={`faq-${index}`}><AccordionTrigger className="text-left hover:no-underline">{faq.question}</AccordionTrigger><AccordionContent className="text-muted-foreground">{faq.answer}{index === 2 && <> <Link to="/privacy" className="underline underline-offset-4">Read the privacy policy.</Link></>}</AccordionContent></AccordionItem>)}</Accordion></section>
 
         <section className="welcome-close"><span className="welcome-eyebrow">You can start here.</span><h2>You don’t have to<br />figure it out alone.</h2><Button asChild className="welcome-primary-cta"><Link to="/check-in">Get an honest read <ArrowRight /></Link></Button><p>This is a reflection tool, not a ruling.<br />Only the other person can give consent.</p></section>
-        <div className="welcome-credit">Built by Override Labs, a nonprofit.</div>
+        <div className="welcome-credit">Built by <a href="https://overridelabsprevention.org" className="underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" target="_blank" rel="noopener noreferrer">Override Labs</a>, a nonprofit.</div>
       </main>
     </div>
   );
