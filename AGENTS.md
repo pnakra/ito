@@ -13,3 +13,4 @@
 - /welcome is an isolated editorial page with scoped welcome styles and presentation-only phone visuals; it must not alter the shared check-in engine or the homepage redirect.
 - Shared page Back buttons use React Router's history index to return to the previous in-app entry; `to` is a direct-entry fallback and custom callbacks remain authoritative, preventing fixed-destination jumps without changing flow-step controls.
 - Keep public/sw.js as an unregistered cleanup-only replacement for the retired app-shell worker; it removes only scope-matching Workbox caches and refreshes existing clients so early visitors escape old offline copies without adding offline support or reload polling.
+- /partners is the teen-serving-org partner page; it shares components with /partner-kit and tags rows with kit_page='partners'.

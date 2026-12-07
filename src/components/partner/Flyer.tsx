@@ -35,13 +35,14 @@ function useQr(url: string) {
   return src;
 }
 
-interface Props { focus: PartnerFocus; theme: FlyerTheme; org: string }
+export interface FlyerCopy { pov: string; sub: string; heading: string; quotes: string[] }
+interface Props { focus: PartnerFocus; theme: FlyerTheme; org: string; copyOverride?: FlyerCopy }
 
 /** Letter flyer at 96px/in (816x1056). Same node exports PDF (3x) and image (1.5x). */
-const Flyer = forwardRef<HTMLDivElement, Props>(({ focus, theme, org }, ref) => {
+const Flyer = forwardRef<HTMLDivElement, Props>(({ focus, theme, org, copyOverride }, ref) => {
   const c = PALETTE[theme];
   const dark = theme === "dark";
-  const copy = COPY[focus];
+  const copy = copyOverride ?? COPY[focus];
   const gid = "fg" + useId().replace(/:/g, "");
   const qrBy = useQr("https://isthisok.app/bystanderbeta");
   const qrIto = useQr("https://isthisok.app");

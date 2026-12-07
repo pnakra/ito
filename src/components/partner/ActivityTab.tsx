@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-interface E { id: string; created_at: string; visit_id: string | null; event: string; focus: string | null; theme: string | null; org_text: string | null; detail: string | null }
+interface E { id: string; created_at: string; visit_id: string | null; event: string; focus: string | null; theme: string | null; org_text: string | null; detail: string | null; kit_page?: string | null }
 type Range = "7" | "30" | "all";
 
 const cell = "px-3 py-2 align-top border-b border-border text-[13px]";
 const fmt = (d: string) => new Date(d).toLocaleString();
 
-export default function ActivityTab({ db }: { db: SupabaseClient }) {
+export default function ActivityTab({ db, kit = "all" }: { db: SupabaseClient; kit?: "all" | "partner-kit" | "partners" }) {
   const [range, setRange] = useState<Range>("7");
   const [rows, setRows] = useState<E[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -18,7 +18,7 @@ export default function ActivityTab({ db }: { db: SupabaseClient }) {
     (async () => {
       const all: E[] = [];
       for (let from = 0; ; from += 1000) {
-        let q = db.from("partner_kit_events").select("id,created_at,visit_id,event,focus,theme,org_text,detail").order("created_at", { ascending: false }).range(from, from + 999);
+        let q = db.from("partner_kit_events").select("*").order("created_at", { ascending: false }).range(from, from + 999);
         if (range !== "all") q = q.gte("created_at", new Date(Date.now() - Number(range) * 864e5).toISOString());
         const { data, error } = await q;
         if (error) { if (live) setErr(`Couldn't load activity: ${error.message}. Make sure you're signed in as an admin.`); return; }
@@ -31,7 +31,7 @@ export default function ActivityTab({ db }: { db: SupabaseClient }) {
   }, [db, range]);
 
   const stats = useMemo(() => {
-    const r = rows ?? [];
+    const r = (rows ?? []).filter((x) => kit === "all" || (x.kit_page || "partner-kit") === kit);
     const n = (...ev: string[]) => r.filter((x) => ev.includes(x.event)).length;
     const visits = new Set(r.filter((x) => x.event === "page_view" && x.visit_id).map((x) => x.visit_id)).size;
     const dl = r.filter((x) => x.event === "download_pdf" || x.event === "download_png");
@@ -43,7 +43,7 @@ export default function ActivityTab({ db }: { db: SupabaseClient }) {
       flyers: dl.filter((d) => d.org_text?.trim()),
       recent: r.slice(0, 100),
     };
-  }, [rows]);
+  }, [rows, kit]);
 
   return (
     <div className="space-y-6">
@@ -73,8 +73,8 @@ export default function ActivityTab({ db }: { db: SupabaseClient }) {
             )}
           </section>
           <section className="space-y-2 overflow-x-auto"><h2 className="text-[15px] font-medium">Recent activity</h2>
-            <table className="w-full text-left"><thead><tr>{["Time", "Event", "Version", "Theme", "Org", "Detail"].map((h) => <th key={h} className={cell + " font-medium"}>{h}</th>)}</tr></thead>
-              <tbody>{stats.recent.map((x) => <tr key={x.id}><td className={cell}>{fmt(x.created_at)}</td><td className={cell}>{x.event}</td><td className={cell}>{x.focus ?? ""}</td><td className={cell}>{x.theme ?? ""}</td><td className={cell}>{x.org_text ?? ""}</td><td className={cell}>{x.detail ?? ""}</td></tr>)}</tbody></table>
+            <table className="w-full text-left"><thead><tr>{["Time", "Event", "Version", "Theme", "Org", "Detail", "Page"].map((h) => <th key={h} className={cell + " font-medium"}>{h}</th>)}</tr></thead>
+              <tbody>{stats.recent.map((x) => <tr key={x.id}><td className={cell}>{fmt(x.created_at)}</td><td className={cell}>{x.event}</td><td className={cell}>{x.focus ?? ""}</td><td className={cell}>{x.theme ?? ""}</td><td className={cell}>{x.org_text ?? ""}</td><td className={cell}>{x.detail ?? ""}</td><td className={cell}>{x.kit_page || "partner-kit"}</td></tr>)}</tbody></table>
           </section>
         </>
       )}

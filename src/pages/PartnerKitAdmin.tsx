@@ -9,8 +9,8 @@ import ActivityTab from "@/components/partner/ActivityTab";
 /** Untyped view of the admin client: holds the gate's session, never the public client's storage. */
 const db = adminSupabase as unknown as SupabaseClient;
 
-interface Q { id: string; created_at: string; question: string; asker_org: string | null; asker_email: string | null; answer: string | null; status: string; answered_at: string | null }
-interface S { id: string; created_at: string; org: string; where_shared: string; reach: string | null; focus: string | null; contact_email: string | null; notes: string | null; share_status: string | null; share_date: string | null }
+interface Q { id: string; created_at: string; question: string; asker_org: string | null; asker_email: string | null; answer: string | null; status: string; answered_at: string | null; kit_page?: string | null }
+interface S { id: string; created_at: string; org: string; where_shared: string; reach: string | null; focus: string | null; contact_email: string | null; notes: string | null; share_status: string | null; share_date: string | null; kit_page?: string | null }
 interface R { flow: string; source: string; org_text: string | null }
 
 /** Upcoming planned shares first (soonest date first), then everything else newest first. */
@@ -21,11 +21,15 @@ function sortShares(list: S[]): S[] {
   return [...up, ...list.filter((s) => !upcoming(s))];
 }
 
+export type KitFilter = "all" | "partner-kit" | "partners";
+export const kitOf = (v: string | null | undefined) => v || "partner-kit";
 const fmt = (d: string) => new Date(d).toLocaleString();
 
 function Inner({ session }: { session: Session }) {
   const [err, setErr] = useState<string | null>(null);
   const [qs, setQs] = useState<Q[]>([]); const [shares, setShares] = useState<S[]>([]); const [refs, setRefs] = useState<R[]>([]);
+  const [kit, setKit] = useState<KitFilter>("all");
+  const keep = <T extends { kit_page?: string | null }>(l: T[]) => kit === "all" ? l : l.filter((x) => kitOf(x.kit_page) === kit);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
@@ -65,20 +69,26 @@ function Inner({ session }: { session: Session }) {
       <div className="max-w-5xl mx-auto space-y-6">
         <h1 className="font-serif text-3xl">Partner kit admin</h1>
         {err && <p className="text-sm text-destructive font-mono">{err}</p>}
+        <div className="flex gap-2" role="radiogroup" aria-label="Kit page">
+          {(["all", "partner-kit", "partners"] as const).map((v) => (
+            <button key={v} role="radio" aria-checked={kit === v} onClick={() => setKit(v)}
+              className={`rounded-lg border px-3 py-1.5 text-[13px] ${kit === v ? "border-primary bg-accent text-foreground" : "border-border text-muted-foreground"}`}>{v === "all" ? "All" : v}</button>
+          ))}
+        </div>
         <Tabs defaultValue="activity">
           <TabsList className="flex-wrap h-auto">
             <TabsTrigger value="activity">Activity</TabsTrigger>
-            <TabsTrigger value="questions">Questions ({qs.filter((q) => q.status === "pending").length} pending)</TabsTrigger>
-            <TabsTrigger value="shares">Shares ({shares.length})</TabsTrigger>
+            <TabsTrigger value="questions">Questions ({keep(qs).filter((q) => q.status === "pending").length} pending)</TabsTrigger>
+            <TabsTrigger value="shares">Shares ({keep(shares).length})</TabsTrigger>
             <TabsTrigger value="heard">Where people heard ({refs.length})</TabsTrigger>
           </TabsList>
-          <TabsContent value="activity"><ActivityTab db={db} /></TabsContent>
+          <TabsContent value="activity"><ActivityTab db={db} kit={kit} /></TabsContent>
           <TabsContent value="questions" className="space-y-4">
-            {qs.length === 0 && <p className="text-sm text-muted-foreground">No questions yet.</p>}
-            {qs.map((q) => (
+            {keep(qs).length === 0 && <p className="text-sm text-muted-foreground">No questions yet.</p>}
+            {keep(qs).map((q) => (
               <div key={q.id} className="bg-card shadow-card rounded-lg p-4 space-y-3">
                 <div className="flex flex-wrap justify-between gap-2 text-[12px] text-muted-foreground">
-                  <span>{fmt(q.created_at)} · {q.asker_org || "no org"} · {q.asker_email || "no email"}</span>
+                  <span>{fmt(q.created_at)} · {q.asker_org || "no org"} · {q.asker_email || "no email"} · {kitOf(q.kit_page)}</span>
                   <span className="uppercase tracking-wide">{q.status}</span>
                 </div>
                 <p className="text-[15px] whitespace-pre-line">{q.question}</p>
@@ -93,9 +103,9 @@ function Inner({ session }: { session: Session }) {
           </TabsContent>
           <TabsContent value="shares" className="overflow-x-auto">
             <table className="w-full text-left">
-              <thead><tr>{["Submitted", "Status", "Share date", "Org", "Where", "Reach", "Version", "Email", "Notes"].map((h) => <th key={h} className={cell + " font-medium"}>{h}</th>)}</tr></thead>
-              <tbody>{shares.map((s) => (
-                <tr key={s.id}><td className={cell}>{fmt(s.created_at)}</td><td className={cell}>{s.share_status ?? ""}</td><td className={cell}>{s.share_date ?? ""}</td><td className={cell}>{s.org}</td><td className={cell}>{s.where_shared}</td><td className={cell}>{s.reach ?? ""}</td><td className={cell}>{s.focus ?? ""}</td><td className={cell}>{s.contact_email ?? ""}</td><td className={cell + " whitespace-pre-line"}>{s.notes ?? ""}</td></tr>
+              <thead><tr>{["Submitted", "Status", "Share date", "Org", "Where", "Reach", "Version", "Email", "Notes", "Page"].map((h) => <th key={h} className={cell + " font-medium"}>{h}</th>)}</tr></thead>
+              <tbody>{keep(shares).map((s) => (
+                <tr key={s.id}><td className={cell}>{fmt(s.created_at)}</td><td className={cell}>{s.share_status ?? ""}</td><td className={cell}>{s.share_date ?? ""}</td><td className={cell}>{s.org}</td><td className={cell}>{s.where_shared}</td><td className={cell}>{s.reach ?? ""}</td><td className={cell}>{s.focus ?? ""}</td><td className={cell}>{s.contact_email ?? ""}</td><td className={cell + " whitespace-pre-line"}>{s.notes ?? ""}</td><td className={cell}>{kitOf(s.kit_page)}</td></tr>
               ))}</tbody>
             </table>
           </TabsContent>

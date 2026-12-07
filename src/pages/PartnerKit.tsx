@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { toPng } from "html-to-image";
 import { jsPDF } from "jspdf";
 import { ChevronDown } from "lucide-react";
 import Header from "@/components/Header";
 import SEO from "@/components/SEO";
-import Flyer, { type FlyerTheme } from "@/components/partner/Flyer";
+import Flyer, { type FlyerTheme, type FlyerCopy } from "@/components/partner/Flyer";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { partnerDb, trackPartnerEvent } from "@/lib/partnerDb";
 import { FOCUS_OPTIONS, MESSAGES, REACH_OPTIONS, STAFF_FAQ, type PartnerFocus } from "@/data/partnerKit";
@@ -32,12 +32,49 @@ function getFontEmbedCss(): Promise<string> {
   return fontCssPromise;
 }
 
+export interface PartnerPageConfig {
+  kitPage: string | null;
+  defaultFocus: PartnerFocus;
+  seo: { title: string; description: string; path: string };
+  eyebrow: string; h1: string; sub: string; calloutBody: string;
+  rolloutIntro: string; wherePlaceholder: string; orgLabel: string;
+  messages: typeof MESSAGES;
+  faq: typeof STAFF_FAQ;
+  flyerCopy?: Partial<Record<PartnerFocus, FlyerCopy>>;
+  witnessLinkFor: PartnerFocus[];
+}
+
+export const PARTNER_KIT_CONFIG: PartnerPageConfig = {
+  kitPage: null,
+  defaultFocus: "bystander",
+  seo: { title: "Partner kit: share is this ok? with your students | ito", description: "Free for campuses and chapters. Copy-ready messages, a printable flyer and answers to the questions staff ask about is this ok?, an anonymous tool from Override Labs.", path: "/partner-kit" },
+  eyebrow: "For schools, chapters and partners",
+  h1: "Everything you need to share is this ok? with your students.",
+  sub: "Free for campuses and chapters. Built by Override Labs, a nonprofit working to prevent sexual violence.",
+  calloutBody: "Students use ito anonymously and we don't track them, so we can't see which schools or chapters are using it. A quick note about when and where you're sharing it is the only way we know it's reaching people, and it helps us keep it free.",
+  rolloutIntro: "It's anonymous for students, so this is the only way we know it's working. Planning ahead counts too.",
+  wherePlaceholder: "Chapter GroupMe, spring newsletter, RA training...",
+  orgLabel: "Your chapter, school or org name (optional)",
+  messages: MESSAGES,
+  faq: STAFF_FAQ,
+  witnessLinkFor: ["bystander", "ito", "both"],
+};
+
+/** kit_page tag for every row this page writes; null on /partner-kit so its rows are unchanged. */
+const KitPage = createContext<string | null>(null);
+type TrackExtra = Parameters<typeof trackPartnerEvent>[1];
+function useTrack() {
+  const kitPage = useContext(KitPage);
+  return (e: Parameters<typeof trackPartnerEvent>[0], extra: TrackExtra = {}) => trackPartnerEvent(e, kitPage ? { ...extra, kit_page: kitPage } : extra);
+}
+
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return <h2 className="font-serif text-[26px] leading-tight text-foreground">{children}</h2>;
 }
 
 function CopyCard({ label, text, focus }: { label: string; text: string; focus: PartnerFocus }) {
   const [copied, setCopied] = useState(false);
+  const trackPartnerEvent = useTrack();
   const copy = async () => {
     try { await navigator.clipboard.writeText(text); } catch { /* ignore */ }
     setCopied(true);
@@ -66,7 +103,7 @@ const SECTIONS = [
 ] as const;
 const sectionCls = "space-y-5 scroll-mt-40 lg:scroll-mt-24";
 
-function goTo(id: string, detail: string = id) {
+function goTo(trackPartnerEvent: ReturnType<typeof useTrack>, id: string, detail: string = id) {
   trackPartnerEvent("nav_click", { detail });
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   history.replaceState(null, "", `#${id}`);
@@ -85,8 +122,13 @@ function FocusToggle({ focus, setFocus, compact }: { focus: PartnerFocus; setFoc
   );
 }
 
-export default function PartnerKit() {
-  const [focus, setFocusState] = useState<PartnerFocus>("bystander");
+export default function PartnerKit({ config = PARTNER_KIT_CONFIG }: { config?: PartnerPageConfig }) {
+  return <KitPage.Provider value={config.kitPage}><PartnerKitPage config={config} /></KitPage.Provider>;
+}
+
+function PartnerKitPage({ config }: { config: PartnerPageConfig }) {
+  const trackPartnerEvent = useTrack();
+  const [focus, setFocusState] = useState<PartnerFocus>(config.defaultFocus);
   const [theme, setThemeState] = useState<FlyerTheme>("dark");
   const setFocus = (f: PartnerFocus) => { if (f !== focus) trackPartnerEvent("version_change", { focus: f }); setFocusState(f); };
   const setTheme = (t: FlyerTheme) => { if (t !== theme) trackPartnerEvent("theme_change", { theme: t, focus }); setThemeState(t); };
@@ -163,24 +205,20 @@ export default function PartnerKit() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <SEO
-        title="Partner kit: share is this ok? with your students | ito"
-        description="Free for campuses and chapters. Copy-ready messages, a printable flyer and answers to the questions staff ask about is this ok?, an anonymous tool from Override Labs."
-        path="/partner-kit"
-      />
+      <SEO title={config.seo.title} description={config.seo.description} path={config.seo.path} />
       <Header />
       <main className="flex-1 container mx-auto px-5 py-10 pb-12">
         <div className="max-w-6xl mx-auto">
           <header className="space-y-4 max-w-3xl">
-            <p className="text-[13px] text-muted-foreground">For schools, chapters and partners</p>
-            <h1 className="font-serif text-[34px] sm:text-[44px] leading-[1.1] text-foreground">Everything you need to share is this ok? with your students.</h1>
-            <p className="text-[16px] text-muted-foreground">Free for campuses and chapters. Built by Override Labs, a nonprofit working to prevent sexual violence.</p>
+            <p className="text-[13px] text-muted-foreground">{config.eyebrow}</p>
+            <h1 className="font-serif text-[34px] sm:text-[44px] leading-[1.1] text-foreground">{config.h1}</h1>
+            <p className="text-[16px] text-muted-foreground">{config.sub}</p>
           </header>
 
           <div className="mt-6 max-w-3xl bg-card shadow-card rounded-lg p-5 space-y-3 border-l-2 border-primary">
             <h2 className="text-[17px] font-medium text-foreground">Planning to share it? Tell us when.</h2>
-            <p className="text-[15px] leading-relaxed text-muted-foreground">Students use ito anonymously and we don't track them, so we can't see which schools or chapters are using it. A quick note about when and where you're sharing it is the only way we know it's reaching people, and it helps us keep it free.</p>
-            <a href="#rollout" onClick={(e) => { e.preventDefault(); goTo("rollout", "callout"); }} className={primaryBtn}>Tell us when you're sharing it</a>
+            <p className="text-[15px] leading-relaxed text-muted-foreground">{config.calloutBody}</p>
+            <a href="#rollout" onClick={(e) => { e.preventDefault(); goTo(trackPartnerEvent, "rollout", "callout"); }} className={primaryBtn}>Tell us when you're sharing it</a>
           </div>
 
           <div className="lg:hidden sticky top-0 z-20 -mx-5 mt-8 px-5 py-2 bg-background/95 backdrop-blur space-y-2 border-b border-border">
@@ -189,7 +227,7 @@ export default function PartnerKit() {
                 const on = active === s.id;
                 const key = "key" in s && s.key;
                 return (
-                  <a key={s.id} href={`#${s.id}`} onClick={(e) => { e.preventDefault(); goTo(s.id); }} aria-current={on ? "true" : undefined}
+                  <a key={s.id} href={`#${s.id}`} onClick={(e) => { e.preventDefault(); goTo(trackPartnerEvent, s.id); }} aria-current={on ? "true" : undefined}
                     className={`shrink-0 inline-flex items-center min-h-[36px] rounded-full px-3.5 text-[13px] font-medium border transition-colors ${key ? "bg-primary text-primary-foreground border-primary" : on ? "border-foreground/60 text-foreground" : "border-border text-muted-foreground"} ${key && on ? "ring-2 ring-ring ring-offset-1 ring-offset-background" : ""}`}
                   >{s.short}</a>
                 );
@@ -210,7 +248,7 @@ export default function PartnerKit() {
                     const on = active === s.id;
                     const key = "key" in s && s.key;
                     return (
-                      <a key={s.id} href={`#${s.id}`} onClick={(e) => { e.preventDefault(); goTo(s.id); }} aria-current={on ? "true" : undefined}
+                      <a key={s.id} href={`#${s.id}`} onClick={(e) => { e.preventDefault(); goTo(trackPartnerEvent, s.id); }} aria-current={on ? "true" : undefined}
                         className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[14px] transition-colors ${on ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"} ${key ? "font-medium text-foreground" : ""}`}
                       >
                         <span aria-hidden className={`h-2 w-2 rounded-full shrink-0 ${key ? "bg-primary" : on ? "bg-foreground" : "bg-border"}`} />
@@ -225,7 +263,7 @@ export default function PartnerKit() {
             <div className="space-y-14 min-w-0">
           <section id="messages" className={sectionCls}>
             <SectionTitle>Share it in a message</SectionTitle>
-            <div className="space-y-4">{MESSAGES[focus].map((m) => <CopyCard key={focus + m.label} label={m.label} text={m.text} focus={focus} />)}</div>
+            <div className="space-y-4">{config.messages[focus].map((m) => <CopyCard key={focus + m.label} label={m.label} text={m.text} focus={focus} />)}</div>
           </section>
 
           <section id="flyer" className={sectionCls}>
@@ -233,7 +271,7 @@ export default function PartnerKit() {
             <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
               <div className="space-y-4">
                 <label className="block space-y-2">
-                  <span className="text-[14px] text-foreground">Your chapter, school or org name (optional)</span>
+                  <span className="text-[14px] text-foreground">{config.orgLabel}</span>
                   <input className={field} value={org} maxLength={80} onChange={(e) => setOrg(e.target.value)} />
                 </label>
                 <div className="space-y-2">
@@ -255,7 +293,7 @@ export default function PartnerKit() {
               <div ref={previewWrap} className="w-full">
                 <div className="overflow-hidden rounded-md shadow-card" style={{ width: 816 * scale, height: 1056 * scale }}>
                   <div style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}>
-                    <Flyer ref={letterRef} focus={focus} theme={theme} org={org} />
+                    <Flyer ref={letterRef} focus={focus} theme={theme} org={org} copyOverride={config.flyerCopy?.[focus]} />
                   </div>
                 </div>
               </div>
@@ -264,14 +302,14 @@ export default function PartnerKit() {
 
           <section id="rollout" className={sectionCls}>
             <SectionTitle>Tell us when you're sharing it</SectionTitle>
-            <p className="text-[15px] text-muted-foreground">It's anonymous for students, so this is the only way we know it's working. Planning ahead counts too.</p>
-            <ShareForm focus={focus} />
+            <p className="text-[15px] text-muted-foreground">{config.rolloutIntro}</p>
+            <ShareForm focus={focus} wherePlaceholder={config.wherePlaceholder} />
           </section>
 
           <section id="faq" className={sectionCls}>
             <SectionTitle>Questions staff ask</SectionTitle>
             <Accordion type="single" collapsible className="bg-card shadow-card rounded-lg px-5">
-              {STAFF_FAQ.map((f, i) => (
+              {config.faq.map((f, i) => (
                 <AccordionItem key={i} value={`s${i}`}>
                   <AccordionTrigger className="text-left text-[15px]">{f.q}</AccordionTrigger>
                   <AccordionContent className="text-[15px] leading-relaxed text-foreground/90">
@@ -295,7 +333,7 @@ export default function PartnerKit() {
               <a href="https://calendly.com/priya-overridelabsprevention/ito-evaluation" target="_blank" rel="noopener noreferrer" onClick={() => trackPartnerEvent("calendly_click", { focus })} className={primaryBtn}>Book 20 minutes</a>
               <span>or email <a className="underline text-foreground" href="mailto:priya@overridelabsprevention.org" onClick={() => trackPartnerEvent("email_click", { focus })}>priya@overridelabsprevention.org</a></span>
             </div>
-            <Link to="/witness/report" onClick={() => trackPartnerEvent("witness_example_click", { focus })} className="inline-block text-[13px] text-muted-foreground underline hover:text-foreground">See what an anonymous tip looks like</Link>
+            {config.witnessLinkFor.includes(focus) && <Link to="/witness/report" onClick={() => trackPartnerEvent("witness_example_click", { focus })} className="inline-block text-[13px] text-muted-foreground underline hover:text-foreground">See what an anonymous tip looks like</Link>}
           </section>
             </div>
           </div>
@@ -306,6 +344,7 @@ export default function PartnerKit() {
 }
 
 function AskForm({ focus }: { focus: PartnerFocus }) {
+  const trackPartnerEvent = useTrack(); const kitPage = useContext(KitPage);
   const [q, setQ] = useState(""); const [org, setOrg] = useState(""); const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const submit = async (e: React.FormEvent) => {
@@ -313,7 +352,7 @@ function AskForm({ focus }: { focus: PartnerFocus }) {
     if (q.trim().length < 5) return;
     setState("busy");
     const { error } = await partnerDb.from("partner_questions").insert({
-      question: q.trim().slice(0, 1000), asker_org: org.trim() || null, asker_email: email.trim() || null, status: "pending",
+      question: q.trim().slice(0, 1000), asker_org: org.trim() || null, asker_email: email.trim() || null, status: "pending", ...(kitPage ? { kit_page: kitPage } : {}),
     });
     if (!error) trackPartnerEvent("question_submitted", { focus });
     setState(error ? "error" : "done");
@@ -333,7 +372,8 @@ function AskForm({ focus }: { focus: PartnerFocus }) {
   );
 }
 
-function ShareForm({ focus }: { focus: PartnerFocus }) {
+function ShareForm({ focus, wherePlaceholder }: { focus: PartnerFocus; wherePlaceholder: string }) {
+  const trackPartnerEvent = useTrack(); const kitPage = useContext(KitPage);
   const [org, setOrg] = useState(""); const [where, setWhere] = useState(""); const [reach, setReach] = useState("");
   const [version, setVersion] = useState<PartnerFocus>(focus); const [email, setEmail] = useState(""); const [notes, setNotes] = useState("");
   const [status, setStatus] = useState<"planned" | "shared" | "">(""); const [date, setDate] = useState("");
@@ -347,7 +387,7 @@ function ShareForm({ focus }: { focus: PartnerFocus }) {
     const { error } = await partnerDb.from("partner_shares").insert({
       org: org.trim().slice(0, 160), where_shared: where.trim().slice(0, 500), reach: reach || null,
       focus: version, contact_email: email.trim() || null, notes: notes.trim().slice(0, 1000) || null,
-      share_status: status, share_date: date || null,
+      share_status: status, share_date: date || null, ...(kitPage ? { kit_page: kitPage } : {}),
     });
     if (!error) trackPartnerEvent("share_submitted", { detail: status, focus: version });
     setState(error ? "error" : "done");
@@ -373,7 +413,7 @@ function ShareForm({ focus }: { focus: PartnerFocus }) {
       <label className="block space-y-1.5"><span className="text-[14px]">Org</span>
         <input required minLength={2} maxLength={160} className={field} value={org} onChange={(e) => setOrg(e.target.value)} /></label>
       <label className="block space-y-1.5"><span className="text-[14px]">Where is it going?</span>
-        <input required minLength={2} maxLength={500} className={field} value={where} onChange={(e) => setWhere(e.target.value)} placeholder="Chapter GroupMe, spring newsletter, RA training..." /></label>
+        <input required minLength={2} maxLength={500} className={field} value={where} onChange={(e) => setWhere(e.target.value)} placeholder={wherePlaceholder} /></label>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block space-y-1.5"><span className="text-[14px]">Roughly how many people?</span>
           <div className="relative">

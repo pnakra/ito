@@ -33,7 +33,7 @@ const cut = (v: string | null | undefined, n: number) => (v ? v.trim().slice(0, 
 /** Fire-and-forget partner kit activity. Visit id is per-tab and not linked to anything else. Never awaited by callers. */
 export function trackPartnerEvent(
   event: PartnerEvent,
-  extra: { focus?: "bystander" | "ito" | "both" | null; theme?: "dark" | "print" | null; org_text?: string | null; detail?: string | null } = {},
+  extra: { focus?: "bystander" | "ito" | "both" | null; theme?: "dark" | "print" | null; org_text?: string | null; detail?: string | null; kit_page?: string | null } = {},
 ): void {
   try {
     const row = {
@@ -44,6 +44,7 @@ export function trackPartnerEvent(
       org_text: cut(extra.org_text, 120),
       detail: cut(extra.detail, 200),
       referrer: event === "page_view" ? cut(document.referrer, 300) : null,
+      ...(extra.kit_page ? { kit_page: extra.kit_page } : {}),
     };
     Promise.resolve(partnerDb.from("partner_kit_events").insert(row)).catch(() => {});
     const gtag = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;

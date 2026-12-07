@@ -25,6 +25,7 @@ import Misread from "./pages/Misread";
 import AdminAuthGate from "@/components/evals/AdminAuthGate";
 import AdminSessions from "./pages/AdminSessions";
 import Footer from "./components/Footer";
+import Partners from "./pages/Partners";
 import PartnerKit from "./pages/PartnerKit";
 import PartnerKitAdmin from "./pages/PartnerKitAdmin";
 import WitnessGuide from "./pages/witness/WitnessGuide";
@@ -81,6 +82,7 @@ const App = () => (
               <Route path="/bystanderbeta/feedback" element={<BystanderFeedback />} />
               <Route path="/practice" element={<Practice />} />
               <Route path="/partner-kit" element={<PartnerKit />} />
+              <Route path="/partners" element={<Partners />} />
               <Route path="/partner-kit/admin" element={<PartnerKitAdmin />} />
               <Route path="/webinar" element={<BystanderWebinar />} />
               <Route path="*" element={<NotFound />} />
