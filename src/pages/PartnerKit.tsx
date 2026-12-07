@@ -36,12 +36,27 @@ export interface PartnerPageConfig {
   kitPage: string | null;
   defaultFocus: PartnerFocus;
   seo: { title: string; description: string; path: string };
-  eyebrow: string; h1: string; sub: string; calloutBody: string;
+  eyebrow: string; h1: string; italicizeH1Phrase?: boolean; sub: string; calloutBody: string;
   rolloutIntro: string; wherePlaceholder: string; orgLabel: string;
   messages: typeof MESSAGES;
   faq: typeof STAFF_FAQ;
   flyerCopy?: Partial<Record<PartnerFocus, FlyerCopy>>;
   witnessLinkFor: PartnerFocus[];
+}
+
+const BRAND_PHRASE = "is this ok?";
+
+function renderH1(text: string, italicizePhrase: boolean) {
+  if (!italicizePhrase) return text;
+  const at = text.indexOf(BRAND_PHRASE);
+  if (at === -1) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <em className="italic">{BRAND_PHRASE}</em>
+      {text.slice(at + BRAND_PHRASE.length)}
+    </>
+  );
 }
 
 export const PARTNER_KIT_CONFIG: PartnerPageConfig = {
@@ -211,7 +226,7 @@ function PartnerKitPage({ config }: { config: PartnerPageConfig }) {
         <div className="max-w-6xl mx-auto">
           <header className="space-y-4 max-w-3xl">
             <p className="text-[13px] text-muted-foreground">{config.eyebrow}</p>
-            <h1 className="font-serif text-[34px] sm:text-[44px] leading-[1.1] text-foreground">{config.h1}</h1>
+            <h1 className="font-serif text-[34px] sm:text-[44px] leading-[1.1] text-foreground">{renderH1(config.h1, config.italicizeH1Phrase === true)}</h1>
             <p className="text-[16px] text-muted-foreground">{config.sub}</p>
           </header>
 

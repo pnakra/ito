@@ -12,6 +12,7 @@ const CONFIG: PartnerPageConfig = {
   },
   eyebrow: "For schools, teams and youth programs",
   h1: "Everything you need to share is this ok? with the teens you work with.",
+  italicizeH1Phrase: true,
   sub: "Free for schools, teams and youth programs. For ages 13 and up. Built by Override Labs, an Illinois nonprofit working to prevent sexual violence.",
   calloutBody: "Teens use ito anonymously and we don't track them, so we can't see which schools, teams or programs are using it. A quick note about when and where you're sharing it is the only way we know it's reaching people, and it helps us keep it free.",
   rolloutIntro: "It's anonymous for teens, so this is the only way we know it's working. Planning ahead counts too.",
