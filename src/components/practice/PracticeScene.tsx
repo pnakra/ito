@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Send } from "lucide-react";
 import type { PracticeMsg, PracticeScenario, PracticeTurn } from "./types";
+import { detectRegion } from "@/lib/crisisResources";
 
 export interface ThreadItem {
   role: "user" | "assistant";
@@ -86,7 +87,9 @@ const PracticeScene = ({ scenario, thread, loading, error, ended, closed, onSend
                 {turn.handoff === "distress" && (
                   <div className="flex flex-wrap gap-4 text-[14px]">
                     <a href="tel:988" className="underline text-foreground">Call or text 988</a>
-                    <a href="sms:741741" className="underline text-foreground">Text HOME to 741741</a>
+                    {detectRegion().country === "ca"
+                      ? <a href="sms:686868" className="underline text-foreground">Text CONNECT to 686868</a>
+                      : <a href="sms:741741" className="underline text-foreground">Text HOME to 741741</a>}
                   </div>
                 )}
               </div>

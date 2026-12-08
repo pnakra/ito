@@ -8,6 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/lib/supabase";
 import CampusResources from "@/components/bystander/CampusResources";
 import { hasCampusResourceLinks, loadCampusResources } from "@/lib/campusResources";
+import { detectRegion, KIDS_HELP_PHONE, ALBERTA_ONE_LINE, PROVINCE_LINES } from "@/lib/crisisResources";
+const region = detectRegion();
 
 // Practice-style page: nothing is logged, sent, or saved.
 
@@ -135,7 +137,14 @@ const WitnessTip = () => {
               )}
 
               <p className="text-sm text-muted-foreground">
-                Not sure about reporting? RAINN can talk it through at <a className="underline" href="tel:18006564673">1-800-656-4673</a>.
+                Not sure about reporting?{" "}
+                {region.country === "ca" ? (
+                  region.alberta
+                    ? <>The Alberta One Line can talk it through at <a className="underline" href={ALBERTA_ONE_LINE.tel}>1-866-403-8000</a> (9am to 9pm daily), or Kids Help Phone at <a className="underline" href={KIDS_HELP_PHONE.tel}>1-800-668-6868</a>.</>
+                    : <>Kids Help Phone can talk it through at <a className="underline" href={KIDS_HELP_PHONE.tel}>1-800-668-6868</a>, or <a className="underline" href={PROVINCE_LINES.url} target="_blank" rel="noopener noreferrer">find a line in your province</a>.</>
+                ) : (
+                  <>RAINN can talk it through at <a className="underline" href="tel:18006564673">1-800-656-4673</a>.</>
+                )}
               </p>
 
               <p className="text-sm text-muted-foreground">

@@ -13,7 +13,7 @@ const Privacy = () => {
       <main className="flex-1 container mx-auto px-4 py-12 max-w-2xl">
         <h1 className="text-2xl font-semibold mb-2">Privacy Policy</h1>
         <p className="text-muted-foreground mb-1 text-[15px]">Is This OK? (ito)</p>
-        <p className="text-muted-foreground mb-1 text-[15px]">Effective Date: November 18, 2026</p>
+        <p className="text-muted-foreground mb-1 text-[15px]">Effective Date: December 8, 2026</p>
         <p className="text-muted-foreground mb-6 text-[15px]">
           Operated by Override Labs |{" "}
           <a href="mailto:priya@overridelabsprevention.org" className="underline">
@@ -110,6 +110,9 @@ const Privacy = () => {
             <p>
               We share information only with service providers necessary to operate ito: Anthropic (the AI model that generates ito's responses, which processes the text you type), Supabase (database), Vercel (hosting), Slack (internal team notifications), and Google Analytics (usage analytics). We may also disclose information if required by law or to protect the safety of any person. We do not sell, rent, or share your data with advertisers or data brokers.
             </p>
+            <p className="mt-2">
+              Our service providers are based in the United States, and information you submit is processed and stored in the United States. If you use ito from outside the United States, including Canada, your information will be transferred to and handled in the United States, where it may be subject to U.S. law.
+            </p>
           </section>
 
           <section>
@@ -144,14 +147,14 @@ const Privacy = () => {
               <a href="mailto:priya@overridelabsprevention.org" className="underline">
                 priya@overridelabsprevention.org
               </a>.
-              {" "}California residents: we do not sell personal information and do not engage in cross-context behavioral advertising.
+              {" "}California residents: we do not sell personal information and do not engage in cross-context behavioral advertising. Residents of Canada and other countries can make the same requests using the email above.
             </p>
           </section>
 
           <section>
             <h2 className="text-lg font-medium mb-2">10. Third-Party Links</h2>
             <p>
-              ito may contain links to external resources. We are not responsible for the privacy practices of those sites.
+              ito may contain links to external resources. We are not responsible for the privacy practices of those sites. Crisis resources shown in ito depend on your region. If a resource is not available where you live, contact local emergency services.
             </p>
           </section>
 

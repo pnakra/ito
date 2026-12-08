@@ -3,6 +3,9 @@ import { Button } from "@/components/ui/button";
 import { RotateCcw } from "lucide-react";
 import CampusResources from "@/components/bystander/CampusResources";
 import type { StructuredSignals } from "@/types/signals";
+import { sexualViolenceSupportText } from "@/lib/crisisResources";
+const SV = sexualViolenceSupportText();
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 interface OutcomeFeedbackProps {
   outcomeId: string;
@@ -24,12 +27,12 @@ export const feedbackMap: Record<string, string> = {
   "didnt-proceed": "Not going through with it is always an okay choice.",
   "not-sure": "When things feel confusing, it usually helps to slow down sooner.",
   "stepped-in": "Stepping in is hard. If you are still worried about them, checking in later helps too.",
-  "checked-on-them": "Letting them lead is the right way to do it. RAINN is at 1-800-656-4673 if they want options.",
+  "checked-on-them": `Letting them lead is the right way to do it. ${cap(SV)} is there if they want options.`,
   "told-someone": "Telling someone who can act matters. Write down what you saw while it is fresh.",
   "saved-messages": "Keep it private and backed up. It keeps their options open.",
-  "not-yet": "It is not too late to check on them, or to talk it through with RAINN at 1-800-656-4673.",
+  "not-yet": `It is not too late to check on them, or to talk it through with ${SV}.`,
 "prefer-not-to-say": "That's fine. When things feel unclear, slowing down is usually the move.",
-  "witness-prefer-not-to-say": "That's fine. It is not too late to check on them, or to talk it through with RAINN at 1-800-656-4673.",
+  "witness-prefer-not-to-say": `That's fine. It is not too late to check on them, or to talk it through with ${SV}.`,
 };
 
 

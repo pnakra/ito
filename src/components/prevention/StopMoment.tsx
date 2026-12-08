@@ -3,6 +3,8 @@ import { Hand, Pause, X, Eye } from "lucide-react";
 import type { RiskLevel } from "@/types/risk";
 import type { StructuredSignals } from "@/types/signals";
 import WitnessSafetyGuidance from "@/components/bystander/WitnessSafetyGuidance";
+import { detectRegion, KIDS_HELP_PHONE, ALBERTA_ONE_LINE, PROVINCE_LINES, sexualViolenceSupportText } from "@/lib/crisisResources";
+const region = detectRegion();
 
 export type ReporterRole = "self" | "other" | "unsure";
 export type WitnessTiming = "now" | "soon" | "already";
@@ -103,7 +105,7 @@ const StopMoment = ({ riskLevel, stopMessage, onAcknowledge, onDismiss, isCrisis
                       {witnessSignals?.targetPreference === "no-report" || witnessSignals?.targetPreference === "no-share" ? (
                         <li>Keep what you saved private. Ask what they want before reporting or sharing it.</li>
                       ) : (
-                        <li>Tell someone who can act: an adult you trust, or RAINN at 1-800-656-4673.</li>
+                        <li>Tell someone who can act: an adult you trust, or {sexualViolenceSupportText(region)}.</li>
                       )}
                     </>
                   )}
@@ -133,8 +135,19 @@ const StopMoment = ({ riskLevel, stopMessage, onAcknowledge, onDismiss, isCrisis
                   {isCrisis ? "You can talk to someone right now:" : "If someone is in danger right now:"}
                 </p>
                 <a href="tel:988" className={linkClass}>Call or text 988 — Crisis Lifeline</a>
-                <a href="tel:18006564673" className={linkClass}>Call RAINN — 1-800-656-4673</a>
-                <a href="sms:741741?body=HOME" className={linkClass}>Text HOME to 741741 — Crisis Text Line</a>
+                {region.country === "ca" ? (
+                  <>
+                    <a href={KIDS_HELP_PHONE.tel} className={linkClass}>Call Kids Help Phone at 1-800-668-6868</a>
+                    <a href={KIDS_HELP_PHONE.sms} className={linkClass}>Text CONNECT to 686868, Kids Help Phone</a>
+                    {region.alberta && <a href={ALBERTA_ONE_LINE.tel} className={linkClass}>Alberta One Line, call or text 1-866-403-8000 (9am to 9pm)</a>}
+                    <a href={PROVINCE_LINES.url} target="_blank" rel="noopener noreferrer" className={linkClass}>{PROVINCE_LINES.label}</a>
+                  </>
+                ) : (
+                  <>
+                    <a href="tel:18006564673" className={linkClass}>Call RAINN — 1-800-656-4673</a>
+                    <a href="sms:741741?body=HOME" className={linkClass}>Text HOME to 741741 — Crisis Text Line</a>
+                  </>
+                )}
               </div>
             )}
           </div>

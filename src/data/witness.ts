@@ -1,6 +1,12 @@
 // Content for the bystander ("witness") section of ito.
 // Copy rules: sentence case, plain language, no first-person voice from ito.
 
+import { detectRegion, sexualViolenceSupportText, sexualViolenceSupportName, textLineText, ALBERTA_ONE_LINE, PROVINCE_LINES } from "@/lib/crisisResources";
+
+const REGION = detectRegion();
+const SV_TEXT = sexualViolenceSupportText(REGION);
+const SV_NAME = sexualViolenceSupportName(REGION);
+
 export interface Guide {
   slug: string;
   title: string;
@@ -81,7 +87,7 @@ export const GUIDES: Guide[] = [
           "\"Hey, I saw some stuff last night that didn't sit right. Are you ok?\"",
           "Don't push for details and don't tell her what it was. Let her lead.",
           "Tell her what you saw if she asks. Offer the messages you saved.",
-          "Share options without deciding for her: RAINN (1-800-656-4673), campus advocates, Title IX.",
+          `Share options without deciding for her: ${SV_TEXT}, campus advocates, Title IX.`,
         ],
       },
     ],
@@ -122,7 +128,7 @@ export const GUIDES: Guide[] = [
         points: [
           "Check on her, if you know her.",
           "Save what you have.",
-          "Tell someone who can act: Title IX, campus advocates, or RAINN can explain options without you committing to anything.",
+          `Tell someone who can act: Title IX, campus advocates, or ${SV_NAME} can explain options without you committing to anything.`,
         ],
       },
       {
@@ -168,12 +174,18 @@ export const GUIDES: Guide[] = [
     sections: [
       {
         heading: "Right now",
-        points: ["911: someone is in danger or can't respond.", "988: call or text, for her or for you.", "Crisis Text Line: text HOME to 741741."],
+        points: ["911: someone is in danger or can't respond.", "988: call or text, for her or for you.", `${textLineText(REGION)}.`],
       },
       {
         heading: "After",
         points: [
-          "RAINN, 1-800-656-4673: confidential, explains options.",
+          ...(REGION.country === "ca"
+            ? [
+                "Kids Help Phone, 1-800-668-6868 or text CONNECT to 686868: for teens and young people, 24/7.",
+                ...(REGION.alberta ? [ALBERTA_ONE_LINE.sentence] : []),
+                `${PROVINCE_LINES.label}: ${PROVINCE_LINES.url}`,
+              ]
+            : ["RAINN, 1-800-656-4673: confidential, explains options."]),
           "Campus advocates or counseling: confidential on most campuses.",
           "Title IX office: can investigate and set up protections. Usually not confidential.",
           "Campus or local police: criminal reports. Ask about anonymous tip lines.",
@@ -292,7 +304,7 @@ export const PRACTICE: PracticeScenario[] = [
         prompt: "Later, you know who she is.",
         choices: [
           { text: "Check on her, short and without pressure", d: "Delay", points: 3, pressure: 0, feedback: "Let her lead. Offer what you know." },
-          { text: "Talk to Title IX or RAINN about options", d: "Delegate", points: 2, pressure: 0, feedback: "They can explain options without you committing to anything." },
+          { text: REGION.country === "ca" ? `Talk to Title IX or ${SV_NAME} about options` : "Talk to Title IX or RAINN about options", d: "Delegate", points: 2, pressure: 0, feedback: "They can explain options without you committing to anything." },
           { text: "Do nothing", d: "None", points: 0, pressure: 0, feedback: "What he described is sexual assault." },
         ],
       },
@@ -450,7 +462,7 @@ export const RECIPIENTS = [
   },
   {
     id: "rainn",
-    label: "RAINN",
+    label: REGION.country === "ca" ? (REGION.alberta ? "Alberta One Line" : "Kids Help Phone") : "RAINN",
     can: "Confidential advice for her or for you, and help with options.",
     cant: "Investigate or contact anyone.",
   },

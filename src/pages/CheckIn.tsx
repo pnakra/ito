@@ -36,6 +36,7 @@ import type { RiskLevel } from "@/types/risk";
 import { type StructuredSignals, serializeSignals, getTopMissingSignal } from "@/types/signals";
 import { invokeEdgeFunctionWithRetry, isLikelyTransientEdgeError } from "@/lib/invokeEdgeFunctionWithRetry";
 import { isOnlineWitnessContext, getWitnessSuggestionOverride } from "@/lib/interventionActions";
+import { detectRegion, KIDS_HELP_PHONE, sexualViolenceSupportText, textLineText } from "@/lib/crisisResources";
 
 type FlowPhase =
   | "narrative-input"
@@ -872,7 +873,7 @@ const CheckIn = ({ mode = "normal" }: CheckInProps) => {
       const isRateLimit = errMsg?.includes("429") || errMsg?.toLowerCase().includes("rate limit") || errMsg?.toLowerCase().includes("too many");
       const userFacingMsg = isRateLimit
         ? "You’ve sent a few requests in a row — give it a minute and try again."
-        : "Ito can’t check this right now. If something feels urgent, don’t wait on a tool — talk to a person you trust, or reach out: RAINN 800-656-4673, Crisis Text Line text HOME to 741741, or 988.";
+        : `Ito can’t check this right now. If something feels urgent, don’t wait on a tool — talk to a person you trust, or reach out: ${sexualViolenceSupportText()}, ${textLineText()}, or 988.`;
 
       if (isAfter) {
         setAfterAnalysis({
@@ -1249,7 +1250,11 @@ const CheckIn = ({ mode = "normal" }: CheckInProps) => {
               </p>
               <ul className="text-sm text-muted-foreground space-y-1 list-none">
                 <li><a href="https://www.loveisrespect.org" target="_blank" rel="noopener noreferrer" className="underline">loveisrespect.org</a> — relationship questions, texting support</li>
-                <li><a href="https://crisistextline.org" target="_blank" rel="noopener noreferrer" className="underline">Crisis Text Line</a> — text HOME to 741741</li>
+                {detectRegion().country === "ca" ? (
+                  <li><a href={KIDS_HELP_PHONE.url} target="_blank" rel="noopener noreferrer" className="underline">Kids Help Phone</a>, call 1-800-668-6868 or text CONNECT to 686868</li>
+                ) : (
+                  <li><a href="https://crisistextline.org" target="_blank" rel="noopener noreferrer" className="underline">Crisis Text Line</a> — text HOME to 741741</li>
+                )}
                 <li><a href="https://988lifeline.org" target="_blank" rel="noopener noreferrer" className="underline">988 Lifeline</a> — call or text 988</li>
               </ul>
               <button
@@ -1275,7 +1280,11 @@ const CheckIn = ({ mode = "normal" }: CheckInProps) => {
               </p>
               <ul className="text-sm text-muted-foreground space-y-1 list-none">
                 <li><a href="https://988lifeline.org" target="_blank" rel="noopener noreferrer" className="underline">988 Suicide and Crisis Lifeline</a> — call or text 988, available 24/7</li>
-                <li><a href="https://crisistextline.org" target="_blank" rel="noopener noreferrer" className="underline">Crisis Text Line</a> — text HOME to 741741</li>
+                {detectRegion().country === "ca" ? (
+                  <li><a href={KIDS_HELP_PHONE.url} target="_blank" rel="noopener noreferrer" className="underline">Kids Help Phone</a>, call 1-800-668-6868 or text CONNECT to 686868</li>
+                ) : (
+                  <li><a href="https://crisistextline.org" target="_blank" rel="noopener noreferrer" className="underline">Crisis Text Line</a> — text HOME to 741741</li>
+                )}
               </ul>
               <button
                 onClick={resetFlow}

@@ -19,7 +19,7 @@ const FAQS = [
   { question: "Is this actually anonymous?", answer: "There’s no login, account, name, or email required. What you type isn’t linked to your identity. Anonymous conversations may be reviewed to improve ito. The privacy policy explains what is collected." },
   { question: "What if something already happened?", answer: "You can think through that too. Write what happened in your own words. ito can help you notice the impact of what happened and think about what to do differently." },
   { question: "What if you’re worried about someone else?", answer: "The bystander beta is for something you saw or heard that felt off. It’s a private place to think through your next step. ito never contacts anyone for you." },
-  { question: "Is ito a crisis line?", answer: "No. ito is an AI reflection tool, not a crisis line or a replacement for professional help. In an emergency, call 911. For crisis support in the US, call or text 988. RAINN is available at 800-656-4673." },
+  { question: "Is ito a crisis line?", answer: "No. ito is an AI reflection tool, not a crisis line or a replacement for professional help. In an emergency, call 911. For crisis support in the US, call or text 988. RAINN is available at 800-656-4673. In Canada, call or text 988, or reach Kids Help Phone at 1-800-668-6868 or by texting CONNECT to 686868." },
 ];
 
 export default function Index() {

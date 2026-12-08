@@ -2,13 +2,15 @@ import Header from "@/components/Header";
 import SEO from "@/components/SEO";
 import BackButton from "@/components/BackButton";
 import { ExternalLink, Phone, MessageCircle } from "lucide-react";
+import { detectRegion, PROVINCE_LINES } from "@/lib/crisisResources";
 
 const Resources = () => {
+  const region = detectRegion();
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <SEO
-        title="Get help — 988, RAINN & crisis resources | ito"
-        description="Real people to talk to: 988 Lifeline, RAINN, and Crisis Text Line. When you need more than a thinking space."
+        title="Get help: 988 and crisis resources | ito"
+        description="Real people to talk to: 988 Lifeline, sexual assault support lines and crisis text lines. When you need more than a thinking space."
         path="/resources"
       />
       <Header />
@@ -30,8 +32,15 @@ const Resources = () => {
             </h2>
             
             {[
-              { name: "Crisis Text Line", contact: "Text HOME to 741741", desc: "Free, 24/7. Text with someone who's trained to help." },
-              { name: "RAINN", contact: "1-800-656-HOPE (4673)", desc: "Free, private, 24/7 support line." },
+              ...(region.country === "ca"
+                ? [
+                    { name: "Kids Help Phone", contact: "Call 1-800-668-6868 or text CONNECT to 686868", desc: "Free, 24/7. For teens and young people." },
+                    ...(region.alberta ? [{ name: "One Line for Sexual Violence (Alberta)", contact: "Call or text 1-866-403-8000", desc: "9am to 9pm daily." }] : []),
+                  ]
+                : [
+                    { name: "Crisis Text Line", contact: "Text HOME to 741741", desc: "Free, 24/7. Text with someone who's trained to help." },
+                    { name: "RAINN", contact: "1-800-656-HOPE (4673)", desc: "Free, private, 24/7 support line." },
+                  ]),
               { name: "Teen Line", contact: "Text TEEN to 839863", desc: "Talk to another teen. 6-9 PM Pacific time." },
               { name: "Love Is Respect", contact: "Text LOVEIS to 22522", desc: "Help with relationships and what's healthy." },
             ].map((resource) => (
@@ -42,6 +51,12 @@ const Resources = () => {
               </div>
             ))}
           </div>
+
+          {region.country === "ca" && (
+            <a href={PROVINCE_LINES.url} target="_blank" rel="noopener noreferrer" className="block text-body text-primary underline">
+              {PROVINCE_LINES.label}
+            </a>
+          )}
 
           <div className="space-y-3">
             <h2 className="text-caption font-medium text-muted-foreground flex items-center gap-2 mb-3">
