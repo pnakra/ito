@@ -1094,7 +1094,7 @@ const CheckIn = ({ mode = "normal" }: CheckInProps) => {
               else resetFlow();
             }} />
           ) : (
-            <BackButton to="/" />
+            <BackButton to="/welcome" />
           )}
 
           {showWitness911 &&

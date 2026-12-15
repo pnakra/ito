@@ -48,7 +48,7 @@ const App = () => (
         <BrowserRouter>
           <div className="flex flex-col min-h-screen">
             <Routes>
-              <Route path="/" element={<Navigate to="/check-in" replace />} />
+              <Route path="/" element={<Navigate to="/welcome" replace />} />
               <Route path="/welcome" element={<Index />} />
               <Route path="/check-in" element={<CheckIn />} />
               <Route path="/chat" element={<CheckIn />} />

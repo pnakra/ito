@@ -18,7 +18,7 @@ const Resources = () => {
       <main className="flex-1 container mx-auto px-5 py-8 sm:py-12">
         <div className="max-w-2xl mx-auto space-y-8">
           <div>
-            <BackButton to="/" />
+            <BackButton to="/check-in" />
             <h1 className="text-h1 mb-2">Get Help</h1>
             <p className="text-muted-foreground text-body">
               Sometimes you need to talk to a real person. These are here for you.

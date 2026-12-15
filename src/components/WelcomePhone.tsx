@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUp, ChevronLeft, LockKeyhole, Signal, Wifi, BatteryFull } from "lucide-react";
 
-export type WelcomeScreen = "messages" | "pause" | "bystander";
+export type WelcomeScreen = "messages" | "pause";
 type Bubble = { from: "you" | "ito"; text: string; label?: string };
 
 const SCRIPTS: Record<WelcomeScreen, { caption: string; bubbles: Bubble[] }> = {
@@ -13,10 +13,6 @@ const SCRIPTS: Record<WelcomeScreen, { caption: string; bubbles: Bubble[] }> = {
   pause: { caption: "An honest read. Not permission.", bubbles: [
     { from: "you", text: "she said maybe. that's basically a yes right?" },
     { from: "ito", label: "A moment to pause", text: "Maybe isn’t a yes. Only the other person can tell you what they want, so slowing down and asking is the move." },
-  ] },
-  bystander: { caption: "For something you saw or heard.", bubbles: [
-    { from: "you", text: "my friend left with someone who could barely stand. is it my place to say something?" },
-    { from: "ito", label: "You don’t have to be sure", text: "Checking in is never overstepping. A quick text to your friend is a good first step." },
   ] },
 };
 

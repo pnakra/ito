@@ -21,7 +21,7 @@ const About = () => {
       <main className="flex-1 container mx-auto px-5 py-8 sm:py-12">
         <div className="max-w-2xl mx-auto space-y-8">
           <div>
-            <BackButton to="/" />
+            <BackButton to="/check-in" />
             <h1 className="text-h1 mb-4">What is ito?</h1>
             <div className="space-y-4 text-muted-foreground text-body">
               <p>

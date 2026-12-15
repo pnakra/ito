@@ -9,7 +9,7 @@ const Header = () => {
     <header className="bg-background sticky top-0 z-50">
       <nav className="container mx-auto px-5 py-3 flex items-center justify-between">
         <Link 
-          to="/" 
+          to="/check-in" 
           className="hover:opacity-80 transition-opacity flex flex-col items-start leading-none"
         >
           <span className="text-[20px] font-medium tracking-[-0.5px] text-foreground">ito</span>

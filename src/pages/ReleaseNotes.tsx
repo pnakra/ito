@@ -176,7 +176,7 @@ const ReleaseNotes = () => {
 
       <main className="flex-1 container mx-auto px-5 py-8 sm:py-12">
         <div className="max-w-2xl mx-auto">
-          <BackButton to="/" />
+          <BackButton to="/check-in" />
           <h1 className="text-h1 mb-2">Release Notes</h1>
           <p className="text-muted-foreground text-body mb-10">
             Weekly updates on what changed in ito.
