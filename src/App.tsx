@@ -36,6 +36,7 @@ import BystanderBeta from "./pages/BystanderBeta";
 import BystanderFeedback from "./pages/BystanderFeedback";
 import Practice from "./pages/Practice";
 import BystanderWebinar from "./pages/BystanderWebinar";
+import KnowTheLaw from "./pages/KnowTheLaw";
 
 const queryClient = new QueryClient();
 
@@ -85,6 +86,7 @@ const App = () => (
               <Route path="/partners" element={<Partners />} />
               <Route path="/partner-kit/admin" element={<PartnerKitAdmin />} />
               <Route path="/webinar" element={<BystanderWebinar />} />
+              <Route path="/know-the-law" element={<KnowTheLaw />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
             <Footer />
