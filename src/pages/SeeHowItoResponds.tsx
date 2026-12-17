@@ -13,7 +13,7 @@ import { PREVIEW_SCENARIOS, RESPONSE_STYLES, pickNextScenario, type PreviewScena
 import { invokeEdgeFunctionWithRetry } from "@/lib/invokeEdgeFunctionWithRetry";
 import { classifyRisk } from "@/lib/riskClassification";
 import { detectGaps, narrativeToDecisionState } from "@/lib/narrativeGapDetection";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase";
 
 type Stage = "respond" | "loading" | "reveal";
 type Alignment = "aligned" | "somewhat" | "not_really";

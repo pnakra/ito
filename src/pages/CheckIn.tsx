@@ -29,11 +29,11 @@ import OutcomeFeedback from "@/components/prevention/OutcomeFeedback";
 import AfterExplanationCard from "@/components/after/AfterExplanationCard";
 import { detectGaps, narrativeToDecisionState, detectSubmissionFlag, type DetectedGap } from "@/lib/narrativeGapDetection";
 import { classifyRisk, detectFlagWords, formatSelectionsForAI } from "@/lib/riskClassification";
-import { fetchAiRiskTier, combineRisk, type AiRiskTier } from "@/lib/aiRiskTier";
+import { fetchAiRiskTier, combineRisk, type AiRiskTier, type AiRiskTierFetch } from "@/lib/aiRiskTier";
 import { useSessionRiskTracking } from "@/hooks/useSessionRiskTracking";
 import { logChoice, logFreetext, logAIResponse, logSubmission, resetSessionId } from "@/lib/submissionLogger";
 import type { RiskLevel } from "@/types/risk";
-import { type StructuredSignals, serializeSignals, getTopMissingSignal } from "@/types/signals";
+import { type StructuredSignals, serializeSignals, getTopMissingSignal, isAdultMinorPhysical } from "@/types/signals";
 import { invokeEdgeFunctionWithRetry, isLikelyTransientEdgeError } from "@/lib/invokeEdgeFunctionWithRetry";
 import { isOnlineWitnessContext, getWitnessSuggestionOverride } from "@/lib/interventionActions";
 import { detectRegion, KIDS_HELP_PHONE, sexualViolenceSupportText, textLineText } from "@/lib/crisisResources";
@@ -164,9 +164,11 @@ const CheckIn = ({ mode = "normal" }: CheckInProps) => {
   const resolvedTimingRef = useRef<"before" | "after" | "unclear">("unclear");
   // AI risk tier for the original narrative (see src/lib/aiRiskTier.ts).
   const aiTierRef = useRef<{ text: string; result: AiRiskTier } | null>(null);
-  const aiTierPromiseRef = useRef<Promise<AiRiskTier> | null>(null);
+  const aiTierPromiseRef = useRef<Promise<AiRiskTierFetch> | null>(null);
   // Ref stores structuredSignals synchronously for use in fetchExplanation
   const structuredSignalsRef = useRef<StructuredSignals>({});
+  // True while analyze-narrative is running, so a repeat call can't fire a second request.
+  const explanationInFlightRef = useRef(false);
   
   // Gap detection
   const [gaps, setGaps] = useState<DetectedGap[]>([]);
@@ -313,12 +315,25 @@ const CheckIn = ({ mode = "normal" }: CheckInProps) => {
       textIsOriginal: !!ai && text.trim() === ai.text.trim(),
       queryType: gapResult.queryType,
     });
-    const result =
+    let result =
       combined.source === "ai-raise"
         ? { ...rulesResult, level: "red" as RiskLevel, stopMessage: "Stop. What you've described includes serious red flags that indicate harm.", reasoning: "Your description contains language associated with non-consensual or harmful behavior." }
-        : combined.source === "ai-lower"
-          ? { ...rulesResult, level: "green" as RiskLevel, stopMessage: "", reasoning: "You have clear positive signals and no complicating factors." }
-          : rulesResult;
+        : combined.source === "ai-raise-yellow"
+          ? { ...rulesResult, level: "yellow" as RiskLevel, stopMessage: "When in doubt, slow down and check in verbally.", reasoning: "Something here is worth slowing down on." }
+          : combined.source === "ai-lower"
+            ? { ...rulesResult, level: "green" as RiskLevel, stopMessage: "", reasoning: "You have clear positive signals and no complicating factors." }
+            : rulesResult;
+
+    // Age rule (self mode only): an adult and a minor with anything physical is always red.
+    // Reads the ref, not state, so this useCallback sees the latest signals.
+    if (reporterRoleRef.current !== "other" && isAdultMinorPhysical(structuredSignalsRef.current)) {
+      result = {
+        ...result,
+        level: "red" as RiskLevel,
+        stopMessage: "Slow down. An adult and someone under 18 is a situation to talk through with a trusted adult.",
+        reasoning: "Age gap between an adult and a minor.",
+      };
+    }
     
     updateRiskLevel(result.level);
     setRiskResult(result);
@@ -435,10 +450,22 @@ const CheckIn = ({ mode = "normal" }: CheckInProps) => {
     entryMethodRef.current = entryMethod;
     // Start the AI risk check now; it usually finishes while the user answers the next screen.
     aiTierRef.current = null;
-    aiTierPromiseRef.current = fetchAiRiskTier(text).then((r) => {
+    aiTierPromiseRef.current = fetchAiRiskTier(text).then((fetched) => {
+      const r = fetched.result;
       aiTierRef.current = { text, result: r };
-      logSubmission({ flowType: "before", stepName: "ai-risk-tier", stepType: "choice", choiceValue: r?.tier ?? "unavailable", metadata: { confidence: r?.confidence ?? null, categories: r?.categories ?? [] } });
-      return r;
+      logSubmission({
+        flowType: "before",
+        stepName: "ai-risk-tier",
+        stepType: "choice",
+        choiceValue: r?.tier ?? "unavailable",
+        metadata: {
+          confidence: r?.confidence ?? null,
+          categories: r?.categories ?? [],
+          ...(fetched.reason ? { reason: fetched.reason } : {}),
+          ...(fetched.error ? { error: fetched.error } : {}),
+        },
+      });
+      return fetched;
     });
     setPendingAgeCheckText(text);
     if (!isBystander) {
@@ -709,7 +736,9 @@ const CheckIn = ({ mode = "normal" }: CheckInProps) => {
     const hasFlaggedWords = (result.flaggedWords?.length ?? 0) > 0;
     recordRun(result.level, hasFlaggedWords);
     
-    const topMissing = getTopMissingSignal(structuredSignals);
+    // Age was already asked at the start (age-check), so never ask it again after a skip.
+    const missing = getTopMissingSignal(structuredSignals);
+    const topMissing = missing === "age" ? null : missing;
     if (topMissing && result.level !== "red") {
       const clarificationGap: DetectedGap = getClarificationGap(topMissing);
       setGaps([clarificationGap]);
@@ -777,6 +806,9 @@ const CheckIn = ({ mode = "normal" }: CheckInProps) => {
 
   // Fetch AI explanation
   const fetchExplanation = async (text: string, riskLevel: RiskLevel, timing: "before" | "after" | "unclear") => {
+    // In-flight guard: ignore a second call while one is still running.
+    if (explanationInFlightRef.current) return;
+    explanationInFlightRef.current = true;
     applySelfInvolvementGuard(text);
     const isAfter = timing === "after";
     setPhase(isAfter ? "after-explanation" : "explanation");
@@ -865,7 +897,7 @@ const CheckIn = ({ mode = "normal" }: CheckInProps) => {
       const fullResponse = isAfter
         ? `Risk: ${riskLevel} | ${clarityCheck || "fallback"} | ${accountabilitySteps || "fallback"}`
         : `Risk: ${riskLevel} - ${signalLabel} | Why: ${(why.length > 0 ? why : ["fallback"]).join("; ")} | Suggestion: ${suggestion || "fallback"}`;
-      logAIResponse("before", "narrative-explanation", fullResponse);
+      logAIResponse("before", "narrative-explanation", followUpQuestion ? `${fullResponse} | Follow-up: ${followUpQuestion}` : fullResponse);
     } catch (error) {
       const errMsg = error instanceof Error ? error.message : JSON.stringify(error);
       console.error("[ITO-DIAG] fetchExplanation error:", errMsg);
@@ -892,6 +924,7 @@ const CheckIn = ({ mode = "normal" }: CheckInProps) => {
         });
       }
     } finally {
+      explanationInFlightRef.current = false;
       setIsLoading(false);
     }
   };
@@ -1017,6 +1050,7 @@ const CheckIn = ({ mode = "normal" }: CheckInProps) => {
     setDetectedTiming("unclear");
     resolvedTimingRef.current = "unclear";
     structuredSignalsRef.current = {};
+    explanationInFlightRef.current = false;
     setGaps([]);
     setAnalysis(null);
     setAfterAnalysis(null);

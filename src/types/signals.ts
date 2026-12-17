@@ -121,3 +121,20 @@ export function getTopMissingSignal(signals: StructuredSignals): "timing" | "age
   if (!signals.intent) return "intent";
   return null;
 }
+
+const MINOR_AGE_BANDS = ["13-14", "15-16", "17"];
+const ADULT_AGE_BANDS = ["18-24", "25-plus"];
+const NON_PHYSICAL_STAGES = ["nothing-physical", "talking-flirting"];
+
+/**
+ * True when one person is in a minor age band, the other is in an adult band,
+ * and the physical stage includes anything beyond talking or flirting.
+ */
+export function isAdultMinorPhysical(signals: StructuredSignals): boolean {
+  const { ageUser, ageOther, physicalStage } = signals;
+  if (!ageUser || !ageOther) return false;
+  const mixed =
+    (MINOR_AGE_BANDS.includes(ageUser) && ADULT_AGE_BANDS.includes(ageOther)) ||
+    (ADULT_AGE_BANDS.includes(ageUser) && MINOR_AGE_BANDS.includes(ageOther));
+  return mixed && (physicalStage ?? []).some((s) => !NON_PHYSICAL_STAGES.includes(s));
+}

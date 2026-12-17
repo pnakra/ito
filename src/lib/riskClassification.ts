@@ -177,6 +177,22 @@ export function detectFlagWords(text: string): {
   return { categories: flagged, hasRedFlag, contextualCategories: contextual };
 }
 
+// Drinking or being high described in the past tense ("were drunk", "had been drinking").
+const INTOX = "(drunk|drinking|tipsy|buzzed|wasted|high|stoned|hammered)";
+const ADVERB = "(?:(?:really|pretty|so|kinda|kind\\s+of|both|all|super|very|a\\s+(?:bit|little))\\s+)*";
+const PAST_DRINKING = new RegExp(`\\b(was|were|had\\s+been|got)\\s+${ADVERB}${INTOX}\\b`, "i");
+// Drinking that is happening now or is planned. Any match keeps the stricter rule.
+const PRESENT_OR_FUTURE_DRINKING = new RegExp(
+  `\\b(am|i'?m|is|are|we're|(?:they|you)'?re|(?:she|he)'?s|get|gets|getting|gonna|going\\s+to|will|about\\s+to|(?:has|have)\\s+been|still)\\s+${ADVERB}(?:be\\s+|get\\s+)?${INTOX}\\b`,
+  "i",
+);
+
+// True when the narrative only talks about drinking in the past tense.
+export function isPastTenseDrinkingOnly(text: string): boolean {
+  if (!text) return false;
+  return PAST_DRINKING.test(text) && !PRESENT_OR_FUTURE_DRINKING.test(text);
+}
+
 // Check if momentum indicates physical intent
 function hasPhysicalMomentum(momentum: string | null): boolean {
   return momentum === "toward-physical";
@@ -283,8 +299,18 @@ export function classifyRisk(decisions: DecisionState): RiskClassification {
   const hasAlcohol = contextFactors.includes("alcohol");
   const riskFactorCount = contextFactors.filter(f => f !== "none").length;
 
-  // Alcohol + physical momentum = always red
+  // Alcohol + physical momentum = red, unless the drinking is only described in the past tense
+  // and nothing escalating was said. Then it is yellow: worth slowing down on, not a stop.
+  // Present or future drinking stays red, and the AI second opinion can still raise this to red.
   if (hasAlcohol && isPhysicalMomentum) {
+    if (isPastTenseDrinkingOnly(additionalContext) && !hasEscalatingFlagWords) {
+      return {
+        level: "yellow",
+        stopMessage: "Alcohol was part of this. Worth slowing down on what each of you actually wanted.",
+        reasoning: "Alcohol affects the ability to give a clear yes.",
+        flaggedWords
+      };
+    }
     return {
       level: "red",
       stopMessage: "Do not proceed when alcohol is involved. Consent requires clear judgment.",
