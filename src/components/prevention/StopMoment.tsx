@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Hand, Pause, X, Eye } from "lucide-react";
+import { Hand, Pause, X, Eye, Heart } from "lucide-react";
 import type { RiskLevel } from "@/types/risk";
 import type { StructuredSignals } from "@/types/signals";
 import WitnessSafetyGuidance from "@/components/bystander/WitnessSafetyGuidance";
@@ -20,15 +20,17 @@ interface StopMomentProps {
   witnessTiming?: WitnessTiming | null;
   witnessSignals?: Partial<StructuredSignals> | null;
   onlineContext?: boolean;
+  harmed?: boolean;
 }
 
 const linkClass =
   "flex items-center justify-center w-full py-3 rounded-lg border border-signal-stop/20 text-signal-stop text-[14px] font-medium hover:bg-signal-stop/5 transition-colors";
 
-const StopMoment = ({ riskLevel, stopMessage, onAcknowledge, onDismiss, isCrisis, role = null, witnessTiming = null, witnessSignals, onlineContext = false }: StopMomentProps) => {
+const StopMoment = ({ riskLevel, stopMessage, onAcknowledge, onDismiss, isCrisis, role = null, witnessTiming = null, witnessSignals, onlineContext = false, harmed = false }: StopMomentProps) => {
   const isRed = riskLevel === "red";
   // Crisis (self-harm) keeps its own frame.
   const isWitness = !isCrisis && role === "other";
+  const isHarmed = harmed && !isCrisis && !isWitness;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-background/95 backdrop-blur-sm animate-fade-in overflow-y-auto">
@@ -44,8 +46,10 @@ const StopMoment = ({ riskLevel, stopMessage, onAcknowledge, onDismiss, isCrisis
         )}
 
         <div className="flex flex-col items-center text-center space-y-6">
-            <div className={`p-5 rounded-xl ${isRed ? "bg-signal-stop/10" : "bg-signal-pause/10"}`}>
-              {isWitness ? (
+            <div className={`p-5 rounded-xl ${isHarmed ? "bg-muted" : isRed ? "bg-signal-stop/10" : "bg-signal-pause/10"}`}>
+              {isHarmed ? (
+                <Heart className="w-12 h-12 text-foreground" strokeWidth={1.5} />
+              ) : isWitness ? (
                 <Eye className={`w-12 h-12 ${isRed ? "text-signal-stop" : "text-signal-pause"}`} strokeWidth={1.5} />
               ) : isRed ? (
                 <Hand className="w-12 h-12 text-signal-stop" strokeWidth={1.5} />
@@ -54,12 +58,14 @@ const StopMoment = ({ riskLevel, stopMessage, onAcknowledge, onDismiss, isCrisis
               )}
             </div>
 
-            <h2 className={`text-h2 ${isRed ? "text-signal-stop" : "text-signal-pause"}`}>
+            <h2 className={`text-h2 ${isHarmed ? "text-foreground" : isRed ? "text-signal-stop" : "text-signal-pause"}`}>
               {isCrisis
                 ? "Hey — we see you."
                 : isWitness
                   ? isRed ? "This sounds serious" : "Something about this is off"
-                  : isRed ? "Hold on" : "Something feels off"}
+                  : isHarmed
+                    ? "This matters"
+                    : isRed ? "Hold on" : "Something feels off"}
             </h2>
 
             {isWitness ? (
@@ -112,7 +118,13 @@ const StopMoment = ({ riskLevel, stopMessage, onAcknowledge, onDismiss, isCrisis
                 </ul>
               </div>
             ) : (
-              <p className="text-body text-foreground/90">{stopMessage}</p>
+              <p className="text-body text-foreground/90">
+                {isHarmed
+                  ? isRed
+                    ? "If someone did this to you, it's not your fault, and you don't have to handle it alone. A parent or another adult you trust is a good first person to tell."
+                    : "How this felt to you counts. You're allowed to not be okay with it, and to tell someone you trust."
+                  : stopMessage}
+              </p>
             )}
 
             {isWitness && <WitnessSafetyGuidance signals={witnessSignals} online={onlineContext} />}
@@ -122,9 +134,11 @@ const StopMoment = ({ riskLevel, stopMessage, onAcknowledge, onDismiss, isCrisis
               size="lg"
               variant="outline"
               className={`w-full py-5 font-medium transition-all ${
-                isRed
-                  ? "border-signal-stop/30 text-signal-stop hover:bg-signal-stop/5"
-                  : "border-signal-pause/30 text-signal-pause hover:bg-signal-pause/5"
+                isHarmed
+                  ? "border-border text-foreground hover:bg-muted"
+                  : isRed
+                    ? "border-signal-stop/30 text-signal-stop hover:bg-signal-stop/5"
+                    : "border-signal-pause/30 text-signal-pause hover:bg-signal-pause/5"
               }`}
             >
               Show me what you see
@@ -132,7 +146,7 @@ const StopMoment = ({ riskLevel, stopMessage, onAcknowledge, onDismiss, isCrisis
             {isRed && (
               <div className="w-full space-y-2 pt-2">
                 <p className="text-[12px] text-muted-foreground text-center">
-                  {isCrisis ? "You can talk to someone right now:" : "If someone is in danger right now:"}
+                  {isCrisis ? "You can talk to someone right now:" : isHarmed ? "If you want to talk to someone right now:" : "If someone is in danger right now:"}
                 </p>
                 <a href="tel:988" className={linkClass}>Call or text 988 — Crisis Lifeline</a>
                 {region.country === "ca" ? (

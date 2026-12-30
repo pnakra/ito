@@ -221,7 +221,7 @@ export function classifyRisk(decisions: DecisionState): RiskClassification {
       level: "red",
       stopMessage: isCrisisFlag
         ? "You don't have to figure this out alone right now."
-        : "Stop. What you've described includes serious red flags that indicate harm.",
+        : "Stop here. What you described sounds serious. If someone did this to you, it's not your fault.",
       reasoning: isCrisisFlag
         ? "You mentioned something that made us want to check in on you directly."
         : "Your description contains language associated with non-consensual or harmful behavior.",

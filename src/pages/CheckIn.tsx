@@ -37,6 +37,7 @@ import { type StructuredSignals, serializeSignals, getTopMissingSignal, isAdultM
 import { invokeEdgeFunctionWithRetry, isLikelyTransientEdgeError } from "@/lib/invokeEdgeFunctionWithRetry";
 import { isOnlineWitnessContext, getWitnessSuggestionOverride } from "@/lib/interventionActions";
 import { detectRegion, KIDS_HELP_PHONE, sexualViolenceSupportText, textLineText } from "@/lib/crisisResources";
+import { looksHarmed } from "@/lib/harmedSelf";
 
 type FlowPhase =
   | "narrative-input"
@@ -317,7 +318,7 @@ const CheckIn = ({ mode = "normal" }: CheckInProps) => {
     });
     let result =
       combined.source === "ai-raise"
-        ? { ...rulesResult, level: "red" as RiskLevel, stopMessage: "Stop. What you've described includes serious red flags that indicate harm.", reasoning: "Your description contains language associated with non-consensual or harmful behavior." }
+        ? { ...rulesResult, level: "red" as RiskLevel, stopMessage: "Stop here. What you described sounds serious. If someone did this to you, it's not your fault.", reasoning: "Your description contains language associated with non-consensual or harmful behavior." }
         : combined.source === "ai-raise-yellow"
           ? { ...rulesResult, level: "yellow" as RiskLevel, stopMessage: "When in doubt, slow down and check in verbally.", reasoning: "Something here is worth slowing down on." }
           : combined.source === "ai-lower"
@@ -1262,6 +1263,7 @@ const CheckIn = ({ mode = "normal" }: CheckInProps) => {
               witnessTiming={witnessTiming}
               witnessSignals={structuredSignals}
               onlineContext={onlineWitnessContext}
+              harmed={reporterRole === "self" && looksHarmed(getCumulativeText())}
             />
           )}
 
