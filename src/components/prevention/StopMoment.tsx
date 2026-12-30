@@ -21,16 +21,21 @@ interface StopMomentProps {
   witnessSignals?: Partial<StructuredSignals> | null;
   onlineContext?: boolean;
   harmed?: boolean;
+  writerActed?: boolean;
 }
 
 const linkClass =
   "flex items-center justify-center w-full py-3 rounded-lg border border-signal-stop/20 text-signal-stop text-[14px] font-medium hover:bg-signal-stop/5 transition-colors";
 
-const StopMoment = ({ riskLevel, stopMessage, onAcknowledge, onDismiss, isCrisis, role = null, witnessTiming = null, witnessSignals, onlineContext = false, harmed = false }: StopMomentProps) => {
+const StopMoment = ({ riskLevel, stopMessage, onAcknowledge, onDismiss, isCrisis, role = null, witnessTiming = null, witnessSignals, onlineContext = false, harmed = false, writerActed = false }: StopMomentProps) => {
   const isRed = riskLevel === "red";
   // Crisis (self-harm) keeps its own frame.
   const isWitness = !isCrisis && role === "other";
   const isHarmed = harmed && !isCrisis && !isWitness;
+  const harmedSuffix = " If someone did this to you, it's not your fault.";
+  const visibleStopMessage = writerActed && !isHarmed && !isWitness && !isCrisis && stopMessage.endsWith(harmedSuffix)
+    ? stopMessage.slice(0, -harmedSuffix.length)
+    : stopMessage;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-background/95 backdrop-blur-sm animate-fade-in overflow-y-auto">
@@ -123,7 +128,7 @@ const StopMoment = ({ riskLevel, stopMessage, onAcknowledge, onDismiss, isCrisis
                   ? isRed
                     ? "If someone did this to you, it's not your fault, and you don't have to handle it alone. A parent or another adult you trust is a good first person to tell."
                     : "How this felt to you counts. You're allowed to not be okay with it, and to tell someone you trust."
-                  : stopMessage}
+                  : visibleStopMessage}
               </p>
             )}
 

@@ -40,3 +40,10 @@ export function looksHarmed(text: string): boolean {
   if (WRITER_ACTED.some((p) => p.test(t))) return false;
   return DONE_TO_ME.some((p) => p.test(t));
 }
+
+
+/** Any sign the writer did it, plans it, or is asking permission. */
+export function looksWriterActed(text: string): boolean {
+  const t = (text ?? "").replace(/[\u2018\u2019]/g, "'");
+  return WRITER_ACTED.some((p) => p.test(t));
+}

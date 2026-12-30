@@ -37,7 +37,7 @@ import { type StructuredSignals, serializeSignals, getTopMissingSignal, isAdultM
 import { invokeEdgeFunctionWithRetry, isLikelyTransientEdgeError } from "@/lib/invokeEdgeFunctionWithRetry";
 import { isOnlineWitnessContext, getWitnessSuggestionOverride } from "@/lib/interventionActions";
 import { detectRegion, KIDS_HELP_PHONE, sexualViolenceSupportText, textLineText } from "@/lib/crisisResources";
-import { looksHarmed } from "@/lib/harmedSelf";
+import { looksHarmed, looksWriterActed } from "@/lib/harmedSelf";
 
 type FlowPhase =
   | "narrative-input"
@@ -1264,6 +1264,7 @@ const CheckIn = ({ mode = "normal" }: CheckInProps) => {
               witnessSignals={structuredSignals}
               onlineContext={onlineWitnessContext}
               harmed={reporterRole === "self" && looksHarmed(getCumulativeText())}
+              writerActed={looksWriterActed(getCumulativeText())}
             />
           )}
 
